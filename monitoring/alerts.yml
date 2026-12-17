@@ -1,0 +1,18 @@
+groups:
+  - name: taskflow-alerts
+    rules:
+      - alert: HighResponseLatency
+        expr: histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{job="taskflow-backend"}[1m])) by (le)) > 0.5
+        for: 15s
+        labels:
+          severity: warning
+        annotations:
+          summary: TaskFlow response latency exceeds 500 milliseconds
+
+      - alert: BackendDown
+        expr: up{job="taskflow-backend"} == 0
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: TaskFlow backend is unavailable
